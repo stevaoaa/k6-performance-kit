@@ -1,92 +1,158 @@
 # teds-performance-test
 
+## Descrição
+
+O projeto teds-performance-test é um teste de performance que utiliza a ferramenta **K6**. Ele é projetado para avaliar o desempenho de sistemas por meio de simulações de carga. Este projeto integra o K6 com o InfluxDB e Grafana para fornecer insights detalhados sobre o desempenho das aplicações.
+
+## Requisitos
+
+- Node.js (^17.0.21)
+- npm ou yarn (para instalar as dependências do package.json)
+- Docker ou Docker Desktop (para execução via docker-compose)
+
+## Configuração do Ambiente de Desenvolvimento
+
+Para facilitar o desenvolvimento, o projeto inclui suporte para o uso do Visual Studio Code e DevContainer. Isso permite criar um ambiente de desenvolvimento pronto para uso com as configurações necessárias.
+
+## Instalação e Execução Local
+
+1. Clone o repositório:
+
+   ```bash
+   git clone https://gitlab.ufal.br/nees/frequencia-escolar/test/teds-performance-test.git
+   ```
+
+2. Instale as dependências do projeto:
+
+   ```bash
+   npm install
+   ```
+
+   ou
+
+   ```bash
+   yarn
+   ```
+
+3. Execute localmente com o k6:
+
+   ```bash
+   k6 run src/main.js
+   ```
+
+   Certifique-se de fornecer os parâmetros necessários conforme especificado no seu script de execução (verifique a chamada dentro do `run.ps1` ou `run.sh`).
+
+3.1 Parâmetros
+
+Os valores possíveis para `testMode` são:
+
+- `smoke` (baixa carga): 1 VU, 1 minuto, 1 estágio de teste
+- `load` (média carga): 30 VUs, 6 minutos, 3 estágios de teste
+- `stress` (alta carga): 200 VUs, 30 minutos, 9 estágios de teste
+- `soak` (carga muito alta): 50 VUs, 4 HORAS, 3 estágios de teste
+
+O valor para `k6Args` especifica quais testes de performance serão executados:
+
+- `sap`: executa os testes de performance relacionados ao SAP
+- `frequencia`: executa os testes de performance relacionados ao Frequência
+
+Exemplo com parâmetros válidos:
+
+```bash
+k6 run -e test_mode=smoke -e K6_ARGS='{"group": "sap"}' /src/main.ts
+```
 
 
-## Getting started
+## Execução via Docker-Compose
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+1. Certifique-se de ter o Docker ou Docker Desktop instalado no seu sistema operacional.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+2. Execute o script correspondente ao seu sistema:
 
-## Add your files
+   Para sistemas Windows:
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+   ```bash
+   .\run.ps1
+   ```
+
+   Para sistemas Unix (Linux ou macOS):
+
+   ```bash
+   ./run.sh
+   ```
+
+   O script usa docker-compose para criar e executar o ambiente de teste.
+
+## Resultados
+
+Os resultados dos testes de performance serão exibidos no terminal. Além disso, você pode visualizar gráficos detalhados usando Grafana. Acesse [http://localhost:3000/d/k6/](http://localhost:3000/d/k6/) para visualizar os resultados de maneira gráfica.
+
+**Observação:** Certifique-se de que o Docker esteja ativo antes de executar os scripts.
+
+Para obter mais informações sobre o k6, consulte [https://k6.io/](https://k6.io/).
+
+## Estrutura do projeto
+
+A estrutura do projeto que você descreveu parece organizada e clara. No entanto, sugiro alguns ajustes para melhorar a organização:
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.ufal.br/nees/frequencia-escolar/test/teds-performance-test.git
-git branch -M main
-git push -uf origin main
+/src
+|-- main.ts
+|-- config.ts
+|-- /scripts
+|   |-- sap.ts
+|   |-- frequencia.ts
+|   |-- util.ts
 ```
 
-## Integrate with your tools
+Explicações:
 
-- [ ] [Set up project integrations](https://gitlab.ufal.br/nees/frequencia-escolar/test/teds-performance-test/-/settings/integrations)
+- **main.ts**: Controla a execução principal do teste de carga.
+- **config.ts**: Define os estágios de teste de carga.
+- **/scripts/sap.ts**: Contém scripts específicos para testes de performance do SAP.
+- **/scripts/frequencia.ts**: Contém scripts específicos para testes de performance do Frequência.
+- **/scripts/util.ts**: Contém funções úteis, como autenticação, acesso ao Vault, etc.
 
-## Collaborate with your team
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+## Métricas Avaliadas
 
-## Test and Deploy
 
-Use the built-in continuous integration in GitLab.
+1. **http_req_duration:** Esta métrica representa a duração total de todas as solicitações HTTP feitas durante o teste. O valor médio (Average) é 405.30 ms, indicando o tempo médio necessário para completar uma solicitação.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+2. **http_req_waiting:** Representa o tempo que uma solicitação passa aguardando uma resposta do servidor, excluindo o tempo de envio e recebimento. O valor médio é 397.19 ms, indicando o tempo médio que uma solicitação passa esperando pelo processamento no servidor.
 
-***
+3. **http_req_connecting:** Indica o tempo gasto para estabelecer a conexão com o servidor. O valor médio é muito baixo (0.03 ms), indicando uma conexão rápida.
 
-# Editing this README
+4. **http_req_tls_handshaking:** Representa o tempo necessário para estabelecer a conexão segura (TLS/SSL) com o servidor. O valor médio é 7.33 ms, o que é aceitável para uma negociação segura.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
+5. **http_req_sending:** Refere-se ao tempo gasto para enviar os dados da solicitação para o servidor. O valor médio é 0.14 ms, indicando um processo rápido de envio.
 
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+6. **http_req_receiving:** Indica o tempo necessário para receber a resposta do servidor. O valor médio é 7.96 ms, mostrando o tempo médio para receber os dados de resposta.
 
-## Name
-Choose a self-explaining name for your project.
+7. **http_req_blocked:** Indica o tempo total que as solicitações estiveram bloqueadas (em espera) antes de serem enviadas. O valor médio é 8.95 ms.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+8. **iteration_duration:** Representa a duração média de uma iteração completa do seu teste de carga. O valor médio é 2784.07 ms, mostrando o tempo médio para executar uma iteração completa do seu script de teste.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+9. **group_duration:** Indica o tempo médio gasto para executar o grupo de testes. 
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## Contribuidores
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Ccontribuidores que ajudam neste projeto: 
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+- [Stevao Andrade](https://gitlab.ufal.br/stevao)
+- Rafael Durelli
+- [Misael Junior](https://gitlab.ufal.br/misaeljr)
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Se você também deseja fazer parte deste esforço colaborativo, siga as etapas abaixo:
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+- **Crie uma Branch:** Crie uma nova branch para suas contribuições usando `git checkout -b sua-nova-feature`.
+- **Faça Suas Modificações:** Realize as modificações desejadas no código ou na documentação.
+- **Commit e Push:** Faça commit das suas alterações com `git commit -m "Descrição das alterações"` e envie para sua branch no GitHub usando `git push origin sua-nova-feature`.
+- **Abra um Merge Request:** Abra um Merge Request para a branch principal do repositório original, descrevendo suas alterações.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+## Contato
 
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Se você tiver alguma dúvida ou precisar de assistência, entre em contato com o criador: stevao.andrade@gmail.com
