@@ -87,8 +87,29 @@ export default function (data) {
     }
 }
 
-// relatório estático
+
 export function handleSummary(data) {
+
+    // visão geral dos dados após a finalização do teste
+    //console.log(JSON.stringify(data, null, 2));
+    
+    // extrai as métricas para calcular o Throughput
+    const duration = data.state.testRunDurationMs;
+    const durationSeconds = duration / 1000;
+    const httpRequests = data.metrics.http_reqs.values.count;
+    const throughput   = httpRequests/durationSeconds;
+
+    // cores
+    const cyan = "\x1b[36m";
+    const green = "\x1b[32m";
+    const reset = "\x1b[0m";
+
+    // print das métricas extras
+    console.log(`${cyan}Duração total do teste:${reset} ${green} ${durationSeconds.toFixed(2)} segs ${reset}`);
+    console.log(`${cyan}Número total de solicitações:${reset} ${green} ${httpRequests} ${reset}`);
+    console.log(`${cyan}Throughput (vazão):${reset} ${green}${throughput.toFixed(4)} req/seg ${reset}`);
+    
+    // relatório estático
     return {
         "summarioTestePerformance_Frequencia.html": htmlReport(data),
     };
