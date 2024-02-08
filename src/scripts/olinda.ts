@@ -1,7 +1,7 @@
 import http from 'k6/http';
 
 import { Rate } from 'k6/metrics';
-import { sleep, group, check } from "k6";
+import { sleep, group, batch } from "k6";
 
 // bundled module remoto
 import { randomIntBetween } from "https://jslib.k6.io/k6-utils/1.4.0/index.js";
@@ -47,15 +47,13 @@ export default function(setupData){
         'filtro[@Data_Nascimento]': OLINDA_DT_NASC
         };
 
-
-        // Executar a solicitação
+        
+        // faz a request
         const response = http.post(url, formData, { headers });
 
         // verifica se teve erro na resposta a partir da função definida em util.ts
         checkError(response, errorRate);
 
-        // intervalo entre as requisições
-        sleep(randomIntBetween(1, 3)); // Esperar de 1 a 3 segundos entre as requisições
-    });
+    });  
 
 }

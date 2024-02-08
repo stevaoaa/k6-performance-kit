@@ -16,8 +16,9 @@ cd "$(dirname "$0")"
 # smoke  = baixa carga (1 minuto, 1 estagio de teste)
 # load   = media carga (6 minutos, 3 estagios de teste)
 # stress = alta carga (30 minutos, 9 estagios de teste)
-# soak   = carga muito alta (4 HORAS, 3 estagios de teste)  
-testMode="smoke"
+# soak   = carga muito alta (4 HORAS, 3 estagios de teste)
+# olinda = personalizado para um cenario de teste especifico  
+testMode="olinda"
 
 # Variáveis para facilitar a configuração
 projectPath="../teds-performance-test"

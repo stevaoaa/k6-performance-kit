@@ -30,6 +30,15 @@ const stages_soak = [
     { duration: '2m', target: 0 }, // diminuir gradativamente. (opcional)
 ];
 
+const stages_olinda = [
+    { duration: '1m', target: 1 }, // 1 minuto -> 1 usuario (maximo de requests que der)
+    { duration: '1m', target: 100 }, // 1 minuto -> 100 usuarios (maximo de requests que der)
+    { duration: '1m', target: 1000 }, //  1 minuto -> 1000 usuarios (maximo de requests que der)
+    { duration: '1m', target: 10000 }, // 1 minutos -> 10000 usuarios (maximo de requests que der)
+    { duration: '2m', target: 0 }, // desaceleração para 0 requisições
+];
+
+
 // os limiares de avaliação (thresholds) definem limites para erros em todos os estagios de teste
 
 
@@ -46,5 +55,8 @@ export const config = {
     },
     soak: {
         stages: stages_soak,
+    },
+    olinda: {
+        stages: stages_olinda,
     }
 };

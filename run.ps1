@@ -14,7 +14,8 @@ Set-Location $PSScriptRoot
 # load   = média carga (30 VUs, 6 minutos, 3 estágios de teste)
 # stress = alta carga (200 VUs, 30 minutos, 9 estágios de teste)
 # soak   = carga muito alta (50 VUs, 4 HORAS, 3 estágios de teste)
-$testMode = "load"
+# olinda = personalizado para um cenario de teste especifico  
+$testMode="olinda"
 
 # variaveis para facilitar a configuração
 $projectPath = "..\teds-performance-test"
