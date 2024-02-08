@@ -54,6 +54,9 @@ export default function(setupData){
         // verifica se teve erro na resposta a partir da função definida em util.ts
         checkError(response, errorRate);
 
+        // intervalo entre as requisições
+        sleep(randomIntBetween(0.5, 1)); // Esperar de 1 a 3 segundos entre as requisições
+
     });  
 
 }
