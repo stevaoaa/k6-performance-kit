@@ -8,6 +8,7 @@ import { config } from "./config.ts";
 import { getSecretsFromVault, getAuthTokenFromOCR, getAuthTokenFromPlataformaIntegrada } from './scripts/utils.ts';
 
 // groups de teste
+import olinda from "./scripts/olinda.ts";
 import frequencia from "./scripts/frequencia.ts";
 import sap from "./scripts/sap.ts";
 
@@ -76,6 +77,9 @@ export function setup() {
 export default function (data) {
 
     switch (selectedGroup) {
+        case 'olinda':
+            olinda(data);
+            break;
         case 'frequencia':
             frequencia(data);
             break;

@@ -7,8 +7,8 @@ const stages_smoke = [
 ];
 
 const stages_load = [
-    { duration: '2m', target: 30 }, // simula o aumento do tráfego de 1 a 30 usuários em 2 minutos.
-    { duration: '2m', target: 30 }, // permanece em 30 usuários por 2 minutos
+    { duration: '1m', target: 30 }, // simula o aumento do tráfego de 1 a 30 usuários em 2 minutos.
+    { duration: '1m', target: 30 }, // permanece em 30 usuários por 2 minutos
     { duration: '2m', target: 0 }, // desaceleração para 0 usuários
 ];
 

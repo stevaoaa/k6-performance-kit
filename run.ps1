@@ -14,7 +14,7 @@ Set-Location $PSScriptRoot
 # load   = média carga (30 VUs, 6 minutos, 3 estágios de teste)
 # stress = alta carga (200 VUs, 30 minutos, 9 estágios de teste)
 # soak   = carga muito alta (50 VUs, 4 HORAS, 3 estágios de teste)
-$testMode = "smoke"
+$testMode = "load"
 
 # variaveis para facilitar a configuração
 $projectPath = "..\teds-performance-test"
@@ -22,8 +22,8 @@ $containerProjectPath = "/home/k6/teds-performance-test"
 $scriptPath = "/home/k6/teds-performance-test/src/main.ts"
 
 
-# define quais testes de performance serão executados (frequencia ou sap), os testes são especificados em scripts separados
-$k6Args = '{"group": "sap"}'
+# define quais testes de performance serão executados (olinda, frequencia ou sap), os testes são especificados em scripts separados
+$k6Args = '{"group": "olinda"}'
 
 # Execução do script de teste do k6
 docker-compose run --rm -v ${projectPath}:${containerProjectPath} k6 run -e test_mode=$testMode -e K6_ARGS=$k6Args $scriptPath

@@ -30,11 +30,11 @@ export default function (setupData) {
     group("Envia Mensagens Para a Fila da OCR", function () {      
 
         const SubmeterQuestionarios = () => {
-            
+            let id_aluno = randomIntBetween(10000, 30000)
             // valores que podem variar para personalizar a request
             const id_escola = '27036731';
             const id_turma  = '2697';
-            const id_aluno  = '74529';
+            //const id_aluno  = '74529';
             const IAFREE_student = 'https://storage.googleapis.com/sap-scanner/5b0c3f84-728b-4c9d-af44-dbc81f82b7b1-outubro_escola3%20%281%29.jpg';
             const IAFREE_sociodem = 'https://storage.googleapis.com/sap-scanner/775f7f00-1083-48f4-a6ae-438aa565880d-outubro_sociodem2.jpg';
 
