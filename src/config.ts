@@ -31,11 +31,10 @@ const stages_soak = [
 ];
 
 const stages_olinda = [
-    { duration: '1m', target: 1 }, // 1 minuto -> 1 usuario (maximo de requests que der)
-    { duration: '1m', target: 100 }, // 1 minuto -> 100 usuarios (maximo de requests que der)
-    { duration: '1m', target: 1000 }, //  1 minuto -> 1000 usuarios (maximo de requests que der)
-    { duration: '1m', target: 10000 }, // 1 minutos -> 10000 usuarios (maximo de requests que der)
-    { duration: '2m', target: 0 }, // desaceleração para 0 requisições
+    {  
+        duration: '30m', 
+        target: 1       // 1 user por 1 minuto 
+    }
 ];
 
 
