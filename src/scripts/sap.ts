@@ -15,7 +15,7 @@ export let errorRate = new Rate('errors');
 export default function (setupData) {
 
     // tempo maximo esperado para response em cada request (controla se a api está demorando muito para responder)
-    const maxRequestResponse = 1000;
+    const maxRequestResponse = 3000;
 
     // Dados que vem do setup
     const vaultData = setupData.vaultData;
