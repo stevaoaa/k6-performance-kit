@@ -3,11 +3,9 @@ import http from 'k6/http';
 import { Rate } from 'k6/metrics';
 import { sleep, group, batch } from "k6";
 
-// bundled module remoto
-import { randomIntBetween } from "https://jslib.k6.io/k6-utils/1.4.0/index.js";
 
 // modulos locais
-import {checkError} from './utils.ts';
+import {checkErrors} from './erros.ts';
 
 
 // Taxa de erros
@@ -15,6 +13,9 @@ export let errorRate = new Rate('errors');
 
 
 export default function(setupData){
+
+    // tempo maximo esperado para response em cada request (controla se a api está demorando muito para responder)
+    const maxRequestResponse = 1000;
 
     // Dados que vem do setup
     const vaultData = setupData.vaultData;
@@ -47,16 +48,48 @@ export default function(setupData){
         'filtro[@Data_Nascimento]': OLINDA_DT_NASC
         };
 
+
+        // cenarios definidos no contexto do teste do Olinda
+        const cenarios = [
+            { rps: 1, totalRequests: 100 }, // 1 request por segundo até atingir 100 requests
+            { rps: 10, totalRequests: 1000 }, // 10 request por segundo até atingir 1000 requests
+            { rps: 100, totalRequests: 10000 }, // 100 request por segundo até atingir 10000 requests
+            { rps: 1000, totalRequests: 20000 } // 1000 request por segundo até atingir 20000 requests
+        ];
         
-        // faz a request
-        const response = http.post(url, formData, { headers });
+        // controla o total de requests realizados
+        let totalRequestsFeitos = 0;
+        
+        // quebra as chamadas do K6 de acordo com cada cenario
+        for (const cenario of cenarios) {
+            
+            // quantidade de requests por segundo e total
+            const { rps, totalRequests } = cenario;
+            
+            // intervalo entre as requisições
+            const batchInterval = 1 / rps;
+            
+            // quantidade de batches necessários para atingir o total de requests
+            const numBatches = Math.ceil(totalRequests / rps);
+        
+            // loop para controlar a execução do cenario de acordo com os batches
+            for (let batchIndex = 0; batchIndex < numBatches; batchIndex++) {
+                
 
-        // verifica se teve erro na resposta a partir da função definida em util.ts
-        checkError(response, errorRate);
+                // log de controle de execução (tamanho do batch e log)
+                const batchSize = Math.min(totalRequests - (batchIndex * rps), rps);
+                totalRequestsFeitos += batchSize;
+                console.log(`Batch ${batchIndex + 1} do cenário ${rps} RPS - Tamanho do batch: ${batchSize} - Total de requests feitos: ${totalRequestsFeitos}`);
 
-        // intervalo entre as requisições
-        sleep(randomIntBetween(0.5, 1)); // Esperar de 1 a 3 segundos entre as requisições
+                const responses = http.batch(Array(rps).fill(['POST', url, formData, { headers }]));
 
+                // verifica se teve erro na resposta a partir da função definida em util.ts
+                checkErrors(responses, errorRate, maxRequestResponse);
+
+                // intervalo entre as requests
+                sleep(batchInterval);
+            }
+        }   
     });  
 
 }
