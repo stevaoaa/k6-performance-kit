@@ -6,13 +6,16 @@ import { Rate } from 'k6/metrics';
 import { randomIntBetween } from "https://jslib.k6.io/k6-utils/1.4.0/index.js";
 
 // modulos locais 
-import { checkError } from './utils.ts';
+import { checkErrors } from './erros.ts';
 
 // Taxa de erros
 export let errorRate = new Rate('errors');
 
 // Ponto de execução do K6
 export default function (setupData) {
+
+    // tempo maximo esperado para response em cada request (controla se a api está demorando muito para responder)
+    const maxRequestResponse = 1000;
 
     // Dados que vem do setup
     const vaultData = setupData.vaultData;
@@ -65,7 +68,7 @@ export default function (setupData) {
         const response = SubmeterQuestionarios();
         
         // verifica se teve erro na resposta a partir da função definida em util.ts
-        checkError(response, errorRate);
+        checkErrors(response, errorRate, maxRequestResponse);
 
         // intervalo entre as requisições
         sleep(randomIntBetween(1, 3)); // Esperar de 1 a 3 segundos entre as requisições
