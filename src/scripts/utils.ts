@@ -1,22 +1,4 @@
-import { check } from 'k6';
 import http from 'k6/http';
-
-export function checkError(response, errorRate) {
-
-    const result = check(response, {
-        'Status OK!': (r) => r.status >= 200 && r.status <= 299,
-        'Tempo de transação OK': (r) => r.timings.duration < 3000,
-    },
-        { endpoint: response.url, status: response.status });
-
-    // "If" aqui porque o gráfico de taxa de erro no grafana não é muito util.
-    if (!result) {
-        console.warn("Erro na requisição para:", response.url);
-        console.warn("Status:", response.status);
-        console.warn("Body da resposta:", JSON.stringify(response.body));
-        errorRate.add(!result);
-    }
-}
 
 
 export function getSecretsFromVault(vaultUrl, secretPath, vaultToken) {
