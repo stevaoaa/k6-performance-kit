@@ -32,7 +32,7 @@ const stages_soak = [
 
 const stages_olinda = [
     {  
-        duration: '30m', 
+        duration: '40m', 
         target: 1       // 1 user por 1 minuto 
     }
 ];
