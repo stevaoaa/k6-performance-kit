@@ -115,7 +115,7 @@ Explicações:
 - **config.ts**: Define os estágios de teste de carga.
 - **/scripts/sap.ts**: Contém scripts específicos para testes de performance do SAP.
 - **/scripts/frequencia.ts**: Contém scripts específicos para testes de performance do Frequência.
-- **/scripts/frequencia.ts**: Contém scripts específicos para testes de performance da API Olinda, focando a execução dos testes em lotes.
+- **/scripts/olinda.ts**: Contém scripts específicos para testes de performance da API Olinda, focando a execução dos testes em lotes.
 - **/scripts/util.ts**: Contém funções úteis, como autenticação, acesso ao Vault, etc.
 - **/scripts/erros.ts**: Contém funções úteis para o gerenciamento de relatórios de erros.
 
