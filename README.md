@@ -12,7 +12,7 @@ O projeto teds-performance-test é um teste de performance que utiliza a ferrame
 
 ## Configuração do Ambiente de Desenvolvimento
 
-Para facilitar o desenvolvimento, o projeto inclui suporte para o uso do Visual Studio Code e DevContainer. Isso permite criar um ambiente de desenvolvimento pronto para uso com as configurações necessárias.
+Para facilitar o desenvolvimento, o projeto inclui suporte para o uso do Visual Studio Code e DevContainer. Isso permite criar um ambiente de desenvolvimento isolado pronto para uso com as configurações necessárias.
 
 ## Instalação e Execução Local
 
@@ -31,7 +31,7 @@ Para facilitar o desenvolvimento, o projeto inclui suporte para o uso do Visual 
    ou
 
    ```bash
-   yarn
+   yarn install
    ```
 
 3. Execute localmente com o k6:
@@ -65,7 +65,7 @@ k6 run -e test_mode=smoke -e K6_ARGS='{"group": "sap"}' /src/main.ts
 
 ## Execução via Docker-Compose
 
-1. Certifique-se de ter o Docker ou Docker Desktop instalado no seu sistema operacional.
+1. Certifique-se de ter o Docker ou Docker Desktop instalado e executando no seu sistema operacional.
 
 2. Execute o script correspondente ao seu sistema:
 
@@ -81,27 +81,31 @@ k6 run -e test_mode=smoke -e K6_ARGS='{"group": "sap"}' /src/main.ts
    ./run.sh
    ```
 
-   O script usa docker-compose para criar e executar o ambiente de teste.
+   O script usa docker-compose para criar os containers necessários, disponibilizar uma UI para acompanhar o estado do teste e fornecer um relatório HTML após a finalização da execução.
 
 ## Resultados
 
-Os resultados dos testes de performance serão exibidos no terminal. Além disso, você pode visualizar gráficos detalhados usando Grafana. Acesse [http://localhost:3000/d/k6/](http://localhost:3000/d/k6/) para visualizar os resultados de maneira gráfica.
+Os resultados dos testes de performance serão exibidos no terminal. Além disso, você pode visualizar gráficos detalhados usando Grafana. Acesse [http://localhost:3000/d/k6/](http://localhost:3000/d/k6/) para visualizar os resultados de maneira gráfica caso a execução do teste seja feita via docker-compose.
 
-**Observação:** Certifique-se de que o Docker esteja ativo antes de executar os scripts.
+Após a execução do teste também é gerado um relatório HTML na raiz do projeto com detalhes dos resultados.
+
+**Observação:** Certifique-se de que o Docker esteja ativo antes de rodar os scripts de execução via docker-compose.
 
 Para obter mais informações sobre o k6, consulte [https://k6.io/](https://k6.io/).
 
 ## Estrutura do projeto
 
-A estrutura do projeto que você descreveu parece organizada e clara. No entanto, sugiro alguns ajustes para melhorar a organização:
+A estrutura do projeto:
 
 ```
 /src
 |-- main.ts
 |-- config.ts
 |-- /scripts
-|   |-- sap.ts
+|   |-- erros.ts
 |   |-- frequencia.ts
+|   |-- olinda.ts
+|   |-- sap.ts
 |   |-- util.ts
 ```
 
@@ -111,7 +115,9 @@ Explicações:
 - **config.ts**: Define os estágios de teste de carga.
 - **/scripts/sap.ts**: Contém scripts específicos para testes de performance do SAP.
 - **/scripts/frequencia.ts**: Contém scripts específicos para testes de performance do Frequência.
+- **/scripts/frequencia.ts**: Contém scripts específicos para testes de performance da API Olinda, focando a execução dos testes em lotes.
 - **/scripts/util.ts**: Contém funções úteis, como autenticação, acesso ao Vault, etc.
+- **/scripts/erros.ts**: Contém funções úteis para o gerenciamento de relatórios de erros.
 
 
 ## Métricas Avaliadas
@@ -119,19 +125,19 @@ Explicações:
 
 1. **http_req_duration:** Esta métrica representa a duração total de todas as solicitações HTTP feitas durante o teste. O valor médio (Average) é 405.30 ms, indicando o tempo médio necessário para completar uma solicitação.
 
-2. **http_req_waiting:** Representa o tempo que uma solicitação passa aguardando uma resposta do servidor, excluindo o tempo de envio e recebimento. O valor médio é 397.19 ms, indicando o tempo médio que uma solicitação passa esperando pelo processamento no servidor.
+2. **http_req_waiting:** Representa o tempo que uma solicitação passa aguardando uma resposta do servidor, excluindo o tempo de envio e recebimento. Exemplo: o valor médio é 397.19 ms, indicando o tempo médio que uma solicitação passa esperando pelo processamento no servidor.
 
-3. **http_req_connecting:** Indica o tempo gasto para estabelecer a conexão com o servidor. O valor médio é muito baixo (0.03 ms), indicando uma conexão rápida.
+3. **http_req_connecting:** Indica o tempo gasto para estabelecer a conexão com o servidor. Exemplo: o valor médio é muito baixo (0.03 ms), indicando uma conexão rápida.
 
-4. **http_req_tls_handshaking:** Representa o tempo necessário para estabelecer a conexão segura (TLS/SSL) com o servidor. O valor médio é 7.33 ms, o que é aceitável para uma negociação segura.
+4. **http_req_tls_handshaking:** Representa o tempo necessário para estabelecer a conexão segura (TLS/SSL) com o servidor. Exemplo: o valor médio é 7.33 ms, o que é aceitável para uma negociação segura.
 
-5. **http_req_sending:** Refere-se ao tempo gasto para enviar os dados da solicitação para o servidor. O valor médio é 0.14 ms, indicando um processo rápido de envio.
+5. **http_req_sending:** Refere-se ao tempo gasto para enviar os dados da solicitação para o servidor. Exemplo: o valor médio é 0.14 ms, indicando um processo rápido de envio.
 
-6. **http_req_receiving:** Indica o tempo necessário para receber a resposta do servidor. O valor médio é 7.96 ms, mostrando o tempo médio para receber os dados de resposta.
+6. **http_req_receiving:** Indica o tempo necessário para receber a resposta do servidor. Exemplo: o valor médio é 7.96 ms, mostrando o tempo médio para receber os dados de resposta.
 
-7. **http_req_blocked:** Indica o tempo total que as solicitações estiveram bloqueadas (em espera) antes de serem enviadas. O valor médio é 8.95 ms.
+7. **http_req_blocked:** Indica o tempo total que as solicitações estiveram bloqueadas (em espera) antes de serem enviadas. Exemplo: o tempo médio é de 8.95 ms.
 
-8. **iteration_duration:** Representa a duração média de uma iteração completa do seu teste de carga. O valor médio é 2784.07 ms, mostrando o tempo médio para executar uma iteração completa do seu script de teste.
+8. **iteration_duration:** Representa a duração média de uma iteração completa do seu teste de carga. Exemplo: o valor médio é 2784.07 ms, mostrando o tempo médio para executar uma iteração completa do script de teste.
 
 9. **group_duration:** Indica o tempo médio gasto para executar o grupo de testes. 
 
