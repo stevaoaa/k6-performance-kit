@@ -31,7 +31,7 @@ $k6Args = '{"group": "olinda_single"}'
 docker-compose run --name k6-container -v ${projectPath}:${containerProjectPath} k6 run -e test_mode=$testMode -e K6_ARGS=$k6Args $scriptPath
 
 # copiar o relatorio com metricas de performance
-docker cp k6-container:/home/k6/summarioTestePerformance_Frequencia.html .
+docker cp k6-container:/home/k6/summarioTestePerformance.html .
 
 # deleta o container ao final da execução
 docker rm -f k6-container
