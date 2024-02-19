@@ -125,7 +125,7 @@ export function handleSummary(data) {
     
     // relatório estático
     return {
-        "summarioTestePerformance_Frequencia.html": htmlReport(data),
+        "summarioTestePerformance.html": htmlReport(data),
     };
 }
 
