@@ -8,9 +8,17 @@ import { config } from "./config.ts";
 import { getSecretsFromVault, getAuthTokenFromOCR, getAuthTokenFromPlataformaIntegrada } from './scripts/utils.ts';
 
 // groups de teste
-import olinda from "./scripts/olinda.ts";
-import frequencia from "./scripts/frequencia.ts";
+
+// sap
 import sap from "./scripts/sap.ts";
+
+// gestao presente
+import frequencia from "./scripts/frequencia.ts";
+
+// olinda
+import olinda_single from "./scripts/olinda_single.ts";
+import olinda_batch from "./scripts/olinda_batch.ts";
+
 
 //Define constantes usadas no teste com base nas configurações
 const test_mode = __ENV.test_mode;    // essa informação é recebida por parametro [smoke, load, stress, soak]
@@ -77,9 +85,11 @@ export function setup() {
 export default function (data) {
 
     switch (selectedGroup) {
-        case 'olinda':
-            olinda(data);
+        case 'olinda_single':
+            olinda_single(data);
             break;
+        case 'olinda_batch':
+            olinda_batch(data);
         case 'frequencia':
             frequencia(data);
             break;

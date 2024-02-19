@@ -30,11 +30,16 @@ const stages_soak = [
     { duration: '2m', target: 0 }, // diminuir gradativamente. (opcional)
 ];
 
-const stages_olinda = [
+const stages_olinda_batch = [
     {  
-        duration: '40m', 
-        target: 1       // 1 user por 1 minuto 
+        duration: '10m', 
+        target: 10       // 1 user por 40 minutos 
     }
+];
+
+
+const stages_olinda_single = [  
+    { duration: '5m', target: 20 }, // abaixo da carga normal
 ];
 
 
@@ -55,7 +60,10 @@ export const config = {
     soak: {
         stages: stages_soak,
     },
-    olinda: {
-        stages: stages_olinda,
+    olinda_batch: {
+        stages: stages_olinda_batch,
+    },
+    olinda_single: {
+        stages: stages_olinda_single,
     }
 };
