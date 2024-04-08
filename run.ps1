@@ -14,9 +14,8 @@ Set-Location $PSScriptRoot
 # load   = média carga (30 VUs, 6 minutos, 3 estágios de teste)
 # stress = alta carga (200 VUs, 30 minutos, 9 estágios de teste)
 # soak   = carga muito alta (50 VUs, 4 HORAS, 3 estágios de teste)
-# olinda_batch  = personalizado para um cenario de teste especifico em batch (lote)  
-# olinda_single = personalizado para um cenario de teste especifico 
-$testMode="olinda_single"
+# olinda = personalizado para um cenario de teste especifico
+$testMode="olinda"
 
 # variaveis para facilitar a configuração
 $projectPath = "..\teds-performance-test"
@@ -24,8 +23,8 @@ $containerProjectPath = "/home/k6/teds-performance-test"
 $scriptPath = "/home/k6/teds-performance-test/src/main.ts"
 
 
-# define quais testes de performance serão executados (olinda_batch, olinda_single frequencia ou sap), os testes são especificados em scripts separados
-$k6Args = '{"group": "olinda_single"}'
+# define quais testes de performance serão executados (olinda, frequencia ou sap), os testes são especificados em scripts separados
+$k6Args = '{"group": "sap"}'
 
 # Execução do script de teste do k6
 docker-compose run --name k6-container -v ${projectPath}:${containerProjectPath} k6 run -e test_mode=$testMode -e K6_ARGS=$k6Args $scriptPath

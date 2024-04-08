@@ -31,7 +31,7 @@ export default function(setupData){
     const OLINDA_NOME_MAE = vaultData["OLINDA-NOME-MAE"];
     const OLINDA_DT_NASC = vaultData["OLINDA-DT-NASC"];
 
-    group("Teste Generico No Frequencia", function () {
+    group("Teste de consulta de CPF na API Olinda", function () {
 
         // Variáveis da requisição
         const url = 'https://apigatewayolinda.mec.gov.br/api/olinda/consultar-olinda';
@@ -50,7 +50,6 @@ export default function(setupData){
         'filtro[@Data_Nascimento]': OLINDA_DT_NASC
         };
 
-                
         // uma unica requisição
         const response = http.post(url, formData, headers);
 
@@ -58,7 +57,7 @@ export default function(setupData){
         checkErrors(response, errorRate, maxRequestResponse);
 
         // intervalo entre as requests
-        sleep(randomIntBetween(0.3, 1));
+        sleep(randomIntBetween(1, 3));
             
    
     });  

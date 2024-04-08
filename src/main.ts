@@ -1,37 +1,29 @@
-// bundled module armazenado remotamente no GitHub
 import { htmlReport } from "https://raw.githubusercontent.com/benc-uk/k6-reporter/main/dist/bundle.js";
 
-// config.js local
 import { config } from "./config.ts";
-
-// setup
 import { getSecretsFromVault, getAuthTokenFromOCR, getAuthTokenFromPlataformaIntegrada } from './scripts/utils.ts';
 
 // groups de teste
-
-// sap
 import sap from "./scripts/sap.ts";
-
-// gestao presente
+import olinda from "./scripts/olinda.ts";
 import frequencia from "./scripts/frequencia.ts";
-
-// olinda
-import olinda_single from "./scripts/olinda_single.ts";
-import olinda_batch from "./scripts/olinda_batch.ts";
 
 
 //Define constantes usadas no teste com base nas configurações
 const test_mode = __ENV.test_mode;    // essa informação é recebida por parametro [smoke, load, stress, soak]
-const stage = config[test_mode]["stages"] // definindo os estágios usados
 
-// Obtém o    argumento a partir da linha de comando (qual teste será executado)
+// configs de teste com base no test_mode (definidas no config.txt)
+const cenarios  = config[test_mode]["scenarios"]  
+
+
+// Obtém o argumento a partir da linha de comando (qual teste será executado)
 const args = JSON.parse(__ENV.K6_ARGS || '{}');
 const selectedGroup = args.group || '';
 
 
 // Opções de teste de carga com k6
 export let options = {
-    stages: stage,
+    scenarios: cenarios,
     thresholds: {
         http_req_failed: ['rate<0.01'], // Taxa de falha menor que 1%
         http_req_duration: ['p(95)<2000', 'p(99)<3000'], // 95% das solicitações em menos de 2 segundos, 99% em menos de 3 segundos
@@ -41,7 +33,7 @@ export let options = {
     },
 };
 
-
+console.log(options)
 
 // Vault setings
 const VAULT_ADDR  = 'https://vault.example.invalid'
@@ -51,9 +43,6 @@ const VAULT_TOKEN = '***REMOVED_VAULT_TOKEN***'
 
 // Configuração global
 export function setup() {
-
-    // log info
-    console.log("Configuração do teste:", JSON.stringify({ test_mode, stage }));
 
     // pega os dados do vault
     console.log('INFO: Obtendo segredos do Vault...');
@@ -85,11 +74,9 @@ export function setup() {
 export default function (data) {
 
     switch (selectedGroup) {
-        case 'olinda_single':
-            olinda_single(data);
+        case 'olinda':
+            olinda(data);
             break;
-        case 'olinda_batch':
-            olinda_batch(data);
         case 'frequencia':
             frequencia(data);
             break;

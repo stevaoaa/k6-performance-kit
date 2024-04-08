@@ -1,18 +1,16 @@
 // definição dos diferentes modos de teste
-const stages_smoke = [
-    {  
-        duration: '1m', 
-        target: 1       // 1 user por 1 minuto 
-    } 
+
+const smoke = [
+    { duration: '1m', target: 1 }       // 1 user por 1 minuto  
 ];
 
-const stages_load = [
+const load = [
     { duration: '1m', target: 30 }, // simula o aumento do tráfego de 1 a 30 usuários em 2 minutos.
     { duration: '1m', target: 30 }, // permanece em 30 usuários por 2 minutos
     { duration: '2m', target: 0 }, // desaceleração para 0 usuários
 ];
 
-const stages_stress = [
+const stress = [
     { duration: '2m', target: 20 }, // abaixo da carga normal
     { duration: '2m', target: 20 },
     { duration: '2m', target: 50 }, // em torno da carga normal
@@ -24,46 +22,66 @@ const stages_stress = [
     { duration: '5m', target: 0 }, // diminuir gradativamente. Estágio de recuperação.
 ];
 
-const stages_soak = [
-    { duration: '2m', target: 25 }, // aumenta para 25 usuários (80% da capacidade normal)
-    { duration: '3h56m', target: 25 }, // permanece em 25 por aproximadamente 4 horas
-    { duration: '2m', target: 0 }, // diminuir gradativamente. (opcional)
-];
-
-const stages_olinda_batch = [
-    {  
-        duration: '10m', 
-        target: 10       // 1 user por 40 minutos 
+const soak = {
+    scenarios: {
+        stages: [
+            { duration: "2m", target: 25 },    // aumenta para 25 usuários (80% da capacidade normal)
+            { duration: "3h56m", target: 25 }, // permanece em 25 por aproximadamente 4 horas
+            { duration: "2m", target: 0 }      // diminuir gradativamente. (opcional)
+        ],
     }
-];
+}
 
 
-const stages_olinda_single = [  
-    { duration: '5m', target: 20 }, // abaixo da carga normal
-];
+const olinda_constante = {
+    
+    carga_constante: {
+        executor: 'constant-vus',   // Taxa de requisições constante
+        duration: '20m',            // Duração do teste
+        startTime: '0s',            // Tempo de início do teste
+    },
+
+};
 
 
-// os limiares de avaliação (thresholds) definem limites para erros em todos os estagios de teste
+const olinda_moderado = {
+           
+    carga_moderado: {
+        executor: 'constant-arrival-rate',   // Taxa de requisições com base na taxa de recebimentos 
+        rate: 1,                            // Taxa de solicitações por segundo (metade da taxa anterior)
+        duration: '40m',                    // Duração do teste (o dobro da duração anterior)
+        startTime: '0s',                    // Tempo de início do teste
+        preAllocatedVUs: 1,                 // Número de usuários virtuais (VUs)
+    },
+};
 
+
+const olinda_suave = {
+           
+    carga_moderado: {
+        executor: 'constant-arrival-rate',   // Taxa de requisições com base na taxa de recebimentos 
+        rate: 1,                            // Taxa de solicitações por segundo (metade da taxa anterior)
+        duration: '120m',                    // Duração do teste (o dobro da duração anterior)
+        startTime: '0s',                    // Tempo de início do teste
+        preAllocatedVUs: 1,                 // Número de usuários virtuais (VUs)
+    },
+};
 
 export const config = {
 
     smoke: {
-        stages: stages_smoke,
+        scenarios: smoke,
     },
     load: {
-        stages: stages_load,
+        scenarios: load,
     },
     stress: {
-        stages: stages_stress,
+        scenarios: stress,
     },
     soak: {
-        stages: stages_soak,
+        scenarios: soak,
     },
-    olinda_batch: {
-        stages: stages_olinda_batch,
-    },
-    olinda_single: {
-        stages: stages_olinda_single,
+    olinda: {
+        scenarios: olinda_suave // olinda possui mais de um cenario
     }
 };
