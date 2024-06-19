@@ -13,12 +13,14 @@ cd "$(dirname "$0")"
 
 
 # tipos de teste (test_mode), passar como parametro na execução: -e test_mode=tipo
-# smoke  = baixa carga (1 minuto, 1 estagio de teste)
-# load   = media carga (6 minutos, 3 estagios de teste)
-# stress = alta carga (30 minutos, 9 estagios de teste)
-# soak   = carga muito alta (4 HORAS, 3 estagios de teste)
-# olinda = personalizado para um cenario de teste especifico  
-testMode="olinda"
+# moderado =
+# intensa =
+# estresse =
+# pico =
+# longaDuracao =
+# curtaAltaIntensidade =
+# gradual =
+testMode="moderado"
 
 # Variáveis para facilitar a configuração
 projectPath="../teds-performance-test"
