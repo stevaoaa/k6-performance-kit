@@ -23,7 +23,7 @@ function checkError(response, errorRate, maxRequestResponse) {
         console.warn("Violação na requisição para:", response.url);
         console.warn("Status:", response.status);
         console.warn("Tempo de transação:", response.timings.duration, "ms (esperado <= ", maxRequestResponse, "ms)");
-        console.warn("Body da resposta:", JSON.stringify(response.body));
+        //console.warn("Body da resposta:", JSON.stringify(response.body));
         errorRate.add(1);
         return;
     }
@@ -31,14 +31,14 @@ function checkError(response, errorRate, maxRequestResponse) {
     if (!statusCheck) {
         console.warn("Violação no status da requisição para:", response.url);
         console.warn("Status:", response.status);
-        console.warn("Body da resposta:", JSON.stringify(response.body));
+        //console.warn("Body da resposta:", JSON.stringify(response.body));
         errorRate.add(1);
     }
 
     if (!durationCheck) {
         console.warn("Violação no tempo de transação para:", response.url);
         console.warn("Tempo de transação:", response.timings.duration, "ms (esperado <= ", maxRequestResponse, "ms)");
-        console.warn("Body da resposta:", JSON.stringify(response.body));
+        //console.warn("Body da resposta:", JSON.stringify(response.body));
         errorRate.add(1);
     }
 }
