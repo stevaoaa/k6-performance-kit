@@ -28,7 +28,7 @@ containerProjectPath="/home/k6/teds-performance-test"
 scriptPath="/home/k6/teds-performance-test/src/main.ts"
 
 # Define quais testes de performance serão executados (olinda, frequencia ou plataforma), os testes são especificados em scripts separados
-k6Args='{"group": "olinda"}'
+k6Args='{"group": "cmde"}'
 
 # Execução do script de teste do k6
 docker-compose run --name k6-container -v "${projectPath}:${containerProjectPath}" k6 run -e "test_mode=${testMode}" -e "K6_ARGS=${k6Args}" "${scriptPath}" 
@@ -38,7 +38,7 @@ docker-compose run --name k6-container -v "${projectPath}:${containerProjectPath
 # K6_ARGS='{"group": "sap"}' define quais testes de performance serão executados (frequencia ou sap), os testes são especificados em scripts separados
 
 # copiar o relatorio com metricas de performance
-docker cp k6-container:/home/k6/summarioTestePerformance_Frequencia.html .
+docker cp k6-container:/home/k6/summarioTestePerformance.html .
 
 echo "--------------------------------------------------------------"
 echo "Finalizando a execução verifique os resultados no dashboard: http://127.0.0.1:3000"
