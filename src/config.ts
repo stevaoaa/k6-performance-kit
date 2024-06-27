@@ -4,9 +4,9 @@ const moderado = {
     cargaModerada: {
         executor: 'constant-arrival-rate',
         rate: 5,                            // 5 requisições por segundo
-        duration: '2m',                    // Duração de 10 minutos
+        duration: '5m',                    // Duração de 10 minutos
         startTime: '0s',
-        preAllocatedVUs: 1,               // 100 VUs
+        preAllocatedVUs: 200,               // 100 VUs
     },
 };
 
@@ -64,7 +64,7 @@ const curtaAltaIntensidade = {
     cargaCurtaAltaIntensidade: {
         executor: 'constant-arrival-rate',
         rate: 50,                           // 50 requisições por segundo
-        duration: '2m',                     // Duração de 2 minutos
+        duration: '10m',                     // Duração de 2 minutos
         startTime: '0s',
         preAllocatedVUs: 400,               // 400 VUs
     },

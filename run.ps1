@@ -29,7 +29,7 @@ $scriptPath = "/home/k6/teds-performance-test/src/main.ts"
 
 
 # define quais testes de performance serão executados (olinda, frequencia ou sap, cmde), os testes são especificados em scripts separados
-$k6Args = '{"group": "olinda"}'
+$k6Args = '{"group": "cmde"}'
 
 # Execução do script de teste do k6
 docker-compose run --name k6-container -v ${projectPath}:${containerProjectPath} k6 run -e test_mode=$testMode -e K6_ARGS=$k6Args $scriptPath
