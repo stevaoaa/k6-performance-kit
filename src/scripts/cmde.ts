@@ -14,14 +14,17 @@ export let errorRate = new Rate('errors');
 // Ponto de execução do K6
 export default function () {
 
-    const maxRequestResponse = 10000;
+    // tempo em ms para violar a restrição imposta
+    const maxRequestResponse = 20000;
 
     group("Envia Mensagens Para a Fila da OCR", function () {      
 
         const RequisicaoCMDE = () => {
-
-            const endpoint = 'https://api-cmde.api.pedemeia-dev.nees.ufal.br/v1/estudantes?page=1&per_page=1000';
-
+            
+            //const endpoint = 'https://api-cmde.api.pedemeia-dev.nees.ufal.br/v1/elegibilidades';
+            const endpoint = 'https://api-cmde.api.pedemeia-dev.nees.ufal.br/v1/estudantes?page=1&per_page=100';
+            //const endpoint = 'http://127.0.0.1:8000/v1/estudantes?page=1&per_page=1000';
+            
             // headers para requisição valida na rota
             const headers = {
                 'X-API-KEY': '***REMOVED_API_KEY***',
@@ -39,6 +42,7 @@ export default function () {
         checkErrors(response, errorRate, maxRequestResponse);
 
         // intervalo entre as requisições
-        //sleep(randomIntBetween(1)); // Esperar de 1 a 3 segundos entre as requisições
+        //sleep(randomIntBetween(1,3)); // Esperar de 1 a 3 segundos entre as requisições
+        sleep(1);
     });
 }

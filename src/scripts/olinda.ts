@@ -57,7 +57,7 @@ export default function(setupData){
         checkErrors(response, errorRate, maxRequestResponse);
 
         // intervalo entre as requests
-        sleep(randomIntBetween(1, 3));
+        //sleep(randomIntBetween(1));
             
    
     });  

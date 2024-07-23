@@ -2,6 +2,7 @@
 summarioTestePerformance.html
 
 # Logs
+*.html
 logs
 *.log
 npm-debug.log*
