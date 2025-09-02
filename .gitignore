@@ -1,6 +1,9 @@
 #relatorio de teste
 summarioTestePerformance.html
 
+#data
+cpfs.csv
+
 # Logs
 *.html
 logs
