@@ -14,10 +14,10 @@ const moderado = {
 const intensa = {
     cargaIntensa: {
         executor: 'constant-arrival-rate',
-        rate: 20,                           // 20 requisições por segundo
-        duration: '15m',                    // Duração de 15 minutos
+        rate: 1000,                           // 2000 requisições por segundo
+        duration: '2m',                    // Duração de 15 minutos
         startTime: '0s',
-        preAllocatedVUs: 200,               // 200 VUs
+        preAllocatedVUs: 1000,               // 200 VUs
     },
 };
 

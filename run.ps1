@@ -48,8 +48,8 @@ if (-not (Test-Path -LiteralPath $envFile)) {
 # -------------------------
 # 3) Parâmetros do k6
 # -------------------------
-$testMode = "moderado"
-$k6ArgsObject = @{ group = "cmde" }   # olinda | frequencia | sap | cmde
+$testMode = "intensa"
+$k6ArgsObject = @{ group = "open" }   # olinda | cmde | open | siscult
 $k6Args = ($k6ArgsObject | ConvertTo-Json -Compress)
 
 
