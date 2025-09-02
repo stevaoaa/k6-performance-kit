@@ -7,6 +7,8 @@ import { config } from "./config.ts";
 // groups
 import cmde from "./scripts/cmde.ts";
 import olinda from "./scripts/olinda.ts";
+import open from "./scripts/open-api.ts";
+import siscult from "./scripts/siscult.ts";
 
 // =====================================================
 // Config e cenários
@@ -44,51 +46,87 @@ export default function () {
     case "cmde":
       cmde();
       break;
+    case "open":
+      open();
+      break;
+    case "siscult":
+      siscult();
+      break;
     default:
       console.log("Por favor, especifique um grupo válido (olinda, cmde, sap, frequencia).");
   }
 }
 
-// =====================================================
-// Relatório final
-// =====================================================
+
+
 export function handleSummary(data) {
-  const duration = data.state.testRunDurationMs;
-  const durationSeconds = duration / 1000;
-  const httpRequests = data.metrics.http_reqs.values.count;
-  const throughput = httpRequests / durationSeconds;
+  const durationMs = Number(data?.state?.testRunDurationMs ?? 0);
+  const durationSeconds = durationMs > 0 ? durationMs / 1000 : 0;
+
+  const httpReqsCount = Number(data?.metrics?.http_reqs?.values?.count ?? 0);
+  const throughput = durationSeconds > 0 ? httpReqsCount / durationSeconds : 0;
 
   const c = "\x1b[36m";
   const g = "\x1b[32m";
   const r = "\x1b[0m";
 
-  const printMetric = (name, metric) => {
+  const safePrintMetric = (name) => {
+    const metric = data?.metrics?.[name];
+    const v = metric?.values;
+    if (!v) {
+      // Métrica ausente no run atual — apenas informe e siga
+      console.log(`${c}${name}:${r} (indisponível)`);
+      return;
+    }
+    const p90 = v["p(90)"];
+    const p95 = v["p(95)"];
+    const fmt = (x) => (typeof x === "number" ? x.toFixed(2) : "n/a");
+
     console.log(`${c}${name}:${r}`);
-    console.log(`  ${g}Média (avg):${r} ${metric.values.avg.toFixed(2)} ms`);
-    console.log(`  ${g}Mediana (med):${r} ${metric.values.med.toFixed(2)} ms`);
-    console.log(`  ${g}Mínimo (min):${r} ${metric.values.min.toFixed(2)} ms`);
-    console.log(`  ${g}Máximo (max):${r} ${metric.values.max.toFixed(2)} ms`);
-    console.log(`  ${g}p(90):${r} ${metric.values["p(90)"].toFixed(2)} ms`);
-    console.log(`  ${g}p(95):${r} ${metric.values["p(95)"].toFixed(2)} ms`);
+    if (typeof v.avg === "number")   console.log(`  ${g}Média (avg):${r} ${fmt(v.avg)} ms`);
+    if (typeof v.med === "number")   console.log(`  ${g}Mediana (med):${r} ${fmt(v.med)} ms`);
+    if (typeof v.min === "number")   console.log(`  ${g}Mínimo (min):${r} ${fmt(v.min)} ms`);
+    if (typeof v.max === "number")   console.log(`  ${g}Máximo (max):${r} ${fmt(v.max)} ms`);
+    if (typeof p90 === "number")     console.log(`  ${g}p(90):${r} ${fmt(p90)} ms`);
+    if (typeof p95 === "number")     console.log(`  ${g}p(95):${r} ${fmt(p95)} ms`);
   };
 
   console.log(`${c}Duração total:${r} ${g}${durationSeconds.toFixed(2)}s${r}`);
-  console.log(`${c}Total reqs:${r} ${g}${httpRequests}${r}`);
+  console.log(`${c}Total reqs:${r} ${g}${httpReqsCount}${r}`);
   console.log(`${c}Throughput:${r} ${g}${throughput.toFixed(4)} req/s${r}`);
 
-  printMetric("http_req_duration", data.metrics.http_req_duration);
-  printMetric("http_req_waiting", data.metrics.http_req_waiting);
-  printMetric("http_req_connecting", data.metrics.http_req_connecting);
-  printMetric("http_req_tls_handshaking", data.metrics.http_req_tls_handshaking);
-  printMetric("http_req_sending", data.metrics.http_req_sending);
-  printMetric("http_req_receiving", data.metrics.http_req_receiving);
-  printMetric("http_req_blocked", data.metrics.http_req_blocked);
-  printMetric("iteration_duration", data.metrics.iteration_duration);
-  printMetric("group_duration", data.metrics.group_duration);
+  // o helper ignora o que não existir aqui
+  [
+    "http_req_duration",
+    "http_req_waiting",
+    "http_req_connecting",
+    "http_req_tls_handshaking",
+    "http_req_sending",
+    "http_req_receiving",
+    "http_req_blocked",
+    "iteration_duration",
+    "group_duration",
+  ].forEach(safePrintMetric);
 
-  return { "summarioTestePerformance.html": htmlReport(data) };
+  // Geração do HTML protegida; se falhar, ainda retornamos um texto simples
+  let files = {};
+  try {
+    files["summarioTestePerformance.html"] = htmlReport(data);
+  } catch (err) {
+    console.error("WARN: Falha ao gerar HTML do relatório:", err && err.message ? err.message : err);
+    const plain = [
+      `Duração: ${durationSeconds.toFixed(2)}s`,
+      `Total reqs: ${httpReqsCount}`,
+      `Throughput: ${throughput.toFixed(4)} req/s`,
+      `Obs: falha ao gerar HTML; veja logs do k6.`,
+    ].join("\n");
+    files["summarioTestePerformance.txt"] = plain;
+  }
+
+  return files;
 }
 
 export function teardown() {
   console.log("INFO: Teste de performance concluído.");
 }
+
