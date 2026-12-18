@@ -11,12 +11,13 @@ visualizadas no Grafana. Os scripts são TypeScript e rodam direto no k6 (sem bu
 
 ## Início rápido
 
-```bash
-cp .env-example .env                # preencha as variáveis da API que vai testar
-cp data/cpfs.example.csv data/cpfs.csv   # se o teste usar massa de dados (veja data/README.md)
+O repositório vem com um teste de exemplo, `quickpizza`, contra a
+[QuickPizza](https://quickpizza.grafana.com), uma API pública de demonstração mantida pela Grafana.
+Ele roda sem nenhuma configuração:
 
-./run.sh cmde smoke                 # Linux/macOS
-.\run.ps1 cmde smoke                # Windows
+```bash
+./run.sh quickpizza smoke           # Linux/macOS
+.\run.ps1 quickpizza smoke          # Windows
 ```
 
 - Dashboard: http://localhost:3000/d/k6/
@@ -29,13 +30,13 @@ Sempre rode primeiro com o perfil `smoke` (1 requisição) para validar a config
 ```
 ./run.sh <teste> [perfil] [-- args extras do k6]
 
-./run.sh open-api moderado
-./run.sh olinda estresse -- -e OLINDA_SLA_MS=1500
+./run.sh quickpizza moderado
+./run.sh quickpizza smoke -- -e QUICKPIZZA_SLA_MS=1000
 
-.\run.ps1 olinda estresse -e OLINDA_SLA_MS=1500   # Windows: sem o "--"
+.\run.ps1 quickpizza smoke -e QUICKPIZZA_SLA_MS=1000   # Windows: sem o "--"
 ```
 
-- **teste**: nome de um arquivo em `src/tests/` (sem `.ts`): `cmde`, `olinda`, `open-api`, `siscult`
+- **teste**: nome de um arquivo em `src/tests/` (sem `.ts`)
 - **perfil**: definido em `src/lib/profiles.ts`
 
 | Perfil                 | Carga                                                       |
@@ -54,26 +55,25 @@ O perfil também pode ser fixado no `.env` com `PROFILE=...`.
 Sem Docker (k6 instalado localmente; as métricas não vão para o Grafana, só para o terminal e `results/`):
 
 ```bash
-k6 run -e PROFILE=smoke src/tests/cmde.ts
+k6 run -e PROFILE=smoke src/tests/quickpizza.ts
 ```
 
-### Observações por teste
+### Carga pesada no exemplo
 
-- **open-api**: usa `OPEN_ACCESS_TOKEN` se definido; senão obtém um token no Keycloak
-  (`KEYCLOAK_*`) uma vez no início do teste. CPFs vêm de `data/cpfs.csv`.
-- **siscult**: faz `PUT /login/me`, ou seja, **altera o cadastro** dos usuários listados em
-  `data/siscult-users.json` a cada iteração.
+A instância pública do QuickPizza é só para cargas leves (`smoke`). Para os outros perfis, suba a
+instância local, que é um serviço opcional do docker-compose:
+
+```bash
+docker compose --profile demo up -d quickpizza
+./run.sh quickpizza estresse -- -e QUICKPIZZA_BASE_URL=http://quickpizza:3333
+```
 
 ## Estrutura
 
 ```
 src/
 ├── tests/              # um arquivo por API = um ponto de entrada do k6
-│   ├── _template.ts    # modelo para novas APIs
-│   ├── cmde.ts
-│   ├── olinda.ts
-│   ├── open-api.ts
-│   └── siscult.ts
+│   └── quickpizza.ts   # exemplo comentado; serve de modelo para novas APIs
 └── lib/                # código compartilhado
     ├── env.ts          # carrega o .env e lê variáveis (<API>_BASE_URL, _TIMEOUT_MS, ...)
     ├── options.ts      # monta options do k6: perfil + thresholds padrão
@@ -81,7 +81,7 @@ src/
     ├── http.ts         # checkResponse (status + SLA + métrica errors), thinkTime, helpers
     ├── data.ts         # leitura de massa de teste (CSV/JSON) com SharedArray
     ├── summary.ts      # resumo no terminal + relatório HTML/JSON em results/
-    └── auth/keycloak.ts
+    └── auth/keycloak.ts # token via client_credentials (para usar no setup())
 data/                   # massa de teste (fora do git; só *.example.* é versionado)
 results/                # relatórios gerados (fora do git)
 dashboards/             # provisionamento do Grafana
@@ -89,8 +89,9 @@ dashboards/             # provisionamento do Grafana
 
 ## Adicionando uma nova API
 
-1. `cp src/tests/_template.ts src/tests/minha-api.ts`
-2. Ajuste o prefixo (`MINHA_API`), o endpoint e as validações.
+1. `cp src/tests/quickpizza.ts src/tests/minha-api.ts`
+2. Ajuste o prefixo (`PREFIX = "MINHA_API"`), os defaults, os endpoints, as validações e o nome
+   em `summaryFor("minha-api")`. Exija as variáveis obrigatórias com `env.required(...)`.
 3. Adicione as variáveis no `.env` (e no `.env-example`, sem valores sensíveis):
    ```
    MINHA_API_BASE_URL=https://...
@@ -142,8 +143,7 @@ Principais métricas do k6 exibidas no terminal e no relatório:
 | `checks`                   | taxa de validações (`check`) que passaram                                  |
 | `errors`                   | taxa de respostas que falharam no `checkResponse` (status 2xx + SLA)      |
 
-Alguns testes têm métricas próprias, como `graphql_errors`, `records_returned` e
-`requests_with_data` no open-api.
+Cada teste pode criar métricas próprias, como a `pizzas_vegetarianas` do exemplo.
 
 ## Contribuidores
 

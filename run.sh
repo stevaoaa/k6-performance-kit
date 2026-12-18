@@ -2,9 +2,8 @@
 # Executa um teste de performance via docker compose (k6 + InfluxDB + Grafana).
 #
 # Uso:   ./run.sh <teste> [perfil] [-- args extras do k6]
-# Ex.:   ./run.sh cmde smoke
-#        ./run.sh open-api moderado
-#        ./run.sh olinda estresse -- -e OLINDA_SLA_MS=1500
+# Ex.:   ./run.sh quickpizza smoke
+#        ./run.sh quickpizza moderado -- -e QUICKPIZZA_SLA_MS=1000
 #
 # <teste>  = nome de um arquivo em src/tests/ (sem .ts)
 # [perfil] = smoke (padrão), moderado, intensa, estresse, pico, longaDuracao, curtaAltaIntensidade, gradual

@@ -1,19 +1,17 @@
 # Massa de teste
 
-Arquivos com dados usados pelos testes. **Ficam fora do git** (podem conter dados pessoais);
-só os `*.example.*` são versionados.
+Arquivos com dados usados pelos testes (CPFs, usuários, payloads...). **Ficam fora do git**, porque
+podem conter dados pessoais; só os `*.example.*` são versionados.
 
-| Arquivo               | Usado por             | Formato                                   |
-|-----------------------|-----------------------|-------------------------------------------|
-| `cpfs.csv`            | `src/tests/open-api.ts` | um CPF por linha (primeira coluna)        |
-| `siscult-users.json`  | `src/tests/siscult.ts`  | array de objetos (payload do PUT /login/me) |
+| Arquivo                    | Usado por                  | Formato                                         |
+|----------------------------|----------------------------|-------------------------------------------------|
+| `quickpizza.example.json`  | `src/tests/quickpizza.ts`  | array de objetos (corpo do `POST /api/pizza`)   |
 
-Para começar: copie o exemplo e preencha.
+Para dados reais, crie um arquivo sem `.example` (ex.: `minha-api.json` ou `cpfs.csv`) e aponte o
+teste para ele. Helpers em `src/lib/data.ts`:
 
-```bash
-cp data/cpfs.example.csv data/cpfs.csv
-cp data/siscult-users.example.json data/siscult-users.json
-```
+- `loadJson(nome, arquivo)`: arquivo JSON com um array
+- `loadColumn(nome, arquivo, transform?)`: primeira coluna de um CSV, uma entrada por linha
+  (ex.: `loadColumn("cpfs", "cpfs.csv", onlyCpf)`)
 
-Os testes carregam esses arquivos com `SharedArray` (`src/lib/data.ts`): uma cópia só na memória,
-compartilhada entre os VUs.
+Os dois usam `SharedArray`: uma cópia só na memória, compartilhada entre os VUs.

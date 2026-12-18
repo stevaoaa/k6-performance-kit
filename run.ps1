@@ -1,9 +1,8 @@
 # Executa um teste de performance via docker compose (k6 + InfluxDB + Grafana).
 #
 # Uso:   .\run.ps1 <teste> [perfil] [args extras do k6]
-# Ex.:   .\run.ps1 cmde smoke
-#        .\run.ps1 open-api moderado
-#        .\run.ps1 olinda estresse -e OLINDA_SLA_MS=1500
+# Ex.:   .\run.ps1 quickpizza smoke
+#        .\run.ps1 quickpizza moderado -e QUICKPIZZA_SLA_MS=1000
 param(
   [Parameter(Position = 0)][string]$Test,
   [Parameter(Position = 1)][string]$Profile = "smoke",

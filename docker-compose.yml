@@ -36,6 +36,16 @@ services:
       - ./dashboards/grafana-dashboard.yaml:/etc/grafana/provisioning/dashboards/dashboard.yaml
       - ./dashboards/grafana-datasource.yaml:/etc/grafana/provisioning/datasources/datasource.yaml
 
+  # API de demonstração para o teste de exemplo (opcional):
+  #   docker compose --profile demo up -d quickpizza
+  quickpizza:
+    image: ghcr.io/grafana/quickpizza-local:latest
+    profiles: ["demo"]
+    networks:
+      - k6
+    ports:
+      - "3333:3333"
+
   k6:
     image: grafana/k6:latest
     networks:

@@ -1,0 +1,5 @@
+[
+  { "maxCaloriesPerSlice": 1000, "mustBeVegetarian": false, "excludedIngredients": [], "excludedTools": [], "maxNumberOfToppings": 5, "minNumberOfToppings": 2 },
+  { "maxCaloriesPerSlice": 700, "mustBeVegetarian": true, "excludedIngredients": ["Pepperoni"], "excludedTools": [], "maxNumberOfToppings": 4, "minNumberOfToppings": 2 },
+  { "maxCaloriesPerSlice": 1200, "mustBeVegetarian": false, "excludedIngredients": [], "excludedTools": ["Knife"], "maxNumberOfToppings": 6, "minNumberOfToppings": 3 }
+]
