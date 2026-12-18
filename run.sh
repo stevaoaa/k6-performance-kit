@@ -1,50 +1,43 @@
-#!/bin/bash
-
-# Inicia os serviços em segundo plano
-docker-compose up -d influxdb grafana
-
-echo "--------------------------------------------------------------"
-echo "Loading performance testing with Grafana, dashboard: http://127.0.0.1:3000"
-echo "K6-load-testing-results: http://localhost:3000/d/k6/"
-echo "--------------------------------------------------------------"
-
-# Altera o diretório de trabalho para o diretório do script .sh
+#!/usr/bin/env bash
+# Executa um teste de performance via docker compose (k6 + InfluxDB + Grafana).
+#
+# Uso:   ./run.sh <teste> [perfil] [-- args extras do k6]
+# Ex.:   ./run.sh cmde smoke
+#        ./run.sh open-api moderado
+#        ./run.sh olinda estresse -- -e OLINDA_SLA_MS=1500
+#
+# <teste>  = nome de um arquivo em src/tests/ (sem .ts)
+# [perfil] = smoke (padrão), moderado, intensa, estresse, pico, longaDuracao, curtaAltaIntensidade, gradual
+set -euo pipefail
 cd "$(dirname "$0")"
 
+usage() {
+  echo "Uso: $0 <teste> [perfil] [-- args extras do k6]"
+  echo "Testes disponíveis:"
+  for f in src/tests/*.ts; do n=$(basename "$f" .ts); [[ $n == _* ]] || echo "  - $n"; done
+  exit 1
+}
 
-# tipos de teste (test_mode), passar como parametro na execução: -e test_mode=tipo
-# moderado =
-# intensa =
-# estresse =
-# pico =
-# longaDuracao =
-# curtaAltaIntensidade =
-# gradual =
-testMode="moderado"
+TEST="${1:-}"; [[ -z $TEST || $TEST == -h || $TEST == --help ]] && usage
+shift
+PROFILE="smoke"
+if [[ $# -gt 0 && $1 != "--" ]]; then PROFILE="$1"; shift; fi
+[[ ${1:-} == "--" ]] && shift
 
-# Variáveis para facilitar a configuração
-projectPath="../teds-performance-test"
-containerProjectPath="/home/k6/teds-performance-test"
-scriptPath="/home/k6/teds-performance-test/src/main.ts"
+[[ -f "src/tests/$TEST.ts" ]] || { echo "Teste não encontrado: src/tests/$TEST.ts"; usage; }
+[[ -f .env ]] || echo "AVISO: .env não encontrado (copie de .env-example)."
 
-# Define quais testes de performance serão executados (olinda, frequencia ou plataforma), os testes são especificados em scripts separados
-k6Args='{"group": "cmde"}'
-
-# Execução do script de teste do k6
-docker-compose run --name k6-container -v "${projectPath}:${containerProjectPath}" k6 run -e "test_mode=${testMode}" -e "K6_ARGS=${k6Args}" "${scriptPath}" 
-
-## OBSERVAÇÕES: 
-# "--rm" incluir a flag para deletar o container da img do k6 após a execução
-# K6_ARGS='{"group": "sap"}' define quais testes de performance serão executados (frequencia ou sap), os testes são especificados em scripts separados
-
-# copiar o relatorio com metricas de performance
-docker cp k6-container:/home/k6/summarioTestePerformance.html .
+docker compose up -d influxdb grafana
 
 echo "--------------------------------------------------------------"
-echo "Finalizando a execução verifique os resultados no dashboard: http://127.0.0.1:3000"
-echo "K6-load-testing-results: http://localhost:3000/d/k6/"
+echo "Teste: $TEST | Perfil: $PROFILE"
+echo "Dashboard: http://localhost:3000/d/k6/"
 echo "--------------------------------------------------------------"
 
+# --user: para o k6 conseguir gravar os relatórios em ./results com o seu usuário
+docker compose run --rm --user "$(id -u):$(id -g)" k6 \
+  run -e "PROFILE=$PROFILE" "$@" "src/tests/$TEST.ts"
 
-# Mantém o terminal aberto após a execução do script
-bash
+echo "--------------------------------------------------------------"
+echo "Relatórios em ./results  |  Dashboard: http://localhost:3000/d/k6/"
+echo "--------------------------------------------------------------"

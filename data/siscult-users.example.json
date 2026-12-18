@@ -1,0 +1,13 @@
+[
+  {
+    "email": "usuario.teste@example.com",
+    "celular": "00000000000",
+    "cep": "57000000",
+    "logradouro": "Rua Exemplo",
+    "numero": "1",
+    "complemento": "",
+    "bairro": "Centro",
+    "municipio": "Maceió",
+    "uf": "AL"
+  }
+]

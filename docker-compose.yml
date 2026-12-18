@@ -4,12 +4,12 @@ networks:
 
 services:
 
-  # container de desenvolvimento (devcontainer), não é util para executar a aplicação localmente
+  # container de desenvolvimento (usado pelo .devcontainer); não é necessário para rodar os testes
   performance:
     build: .
     volumes:
       - .:/home/node/teds-performance-test
-  
+
   influxdb:
     image: influxdb:1.8
     networks:
@@ -21,28 +21,28 @@ services:
       - INFLUXDB_DB=k6
 
   grafana:
-      image: grafana/grafana:latest
-      networks:
-        - grafana
-      ports:
-        - "3000:3000"
-      environment:
-        - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
-        - GF_AUTH_ANONYMOUS_ENABLED=true
-        - GF_AUTH_BASIC_ENABLED=false
-        - GF_SERVER_SERVE_FROM_SUB_PATH=true
-      volumes:
-        - ./dashboards:/var/lib/grafana/dashboards
-        - ./dashboards/grafana-dashboard.yaml:/etc/grafana/provisioning/dashboards/dashboard.yaml
-        - ./dashboards/grafana-datasource.yaml:/etc/grafana/provisioning/datasources/datasource.yaml
+    image: grafana/grafana:latest
+    networks:
+      - grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_BASIC_ENABLED=false
+      - GF_SERVER_SERVE_FROM_SUB_PATH=true
+    volumes:
+      - ./dashboards:/var/lib/grafana/dashboards
+      - ./dashboards/grafana-dashboard.yaml:/etc/grafana/provisioning/dashboards/dashboard.yaml
+      - ./dashboards/grafana-datasource.yaml:/etc/grafana/provisioning/datasources/datasource.yaml
+
   k6:
-      image: grafana/k6
-      networks:
-        - k6
-      ports:
-        - "6565:6565"
-      environment:
-        - K6_OUT=influxdb=http://influxdb:8086/k6
-      volumes:
-        #copia a raiz do projeto para dentro da pasta /home/k6/ do container
-        - ../teds-performance-test:/home/k6/teds-performance-test 
+    image: grafana/k6:latest
+    networks:
+      - k6
+    environment:
+      - K6_OUT=influxdb=http://influxdb:8086/k6
+    # o projeto é montado aqui e é o diretório de trabalho: relatórios saem em ./results
+    working_dir: /home/k6/teds-performance-test
+    volumes:
+      - .:/home/k6/teds-performance-test

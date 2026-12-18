@@ -1,6 +1,6 @@
 services:
   # Update this to the name of the service you want to work with in your docker-compose.yml file
-  performance-test:
+  performance:
     # Uncomment if you want to override the service's Dockerfile to one in the .devcontainer 
     # folder. Note that the path of the Dockerfile and context is relative to the *primary* 
     # docker-compose.yml file (the first in the devcontainer.json "dockerComposeFile"
@@ -12,7 +12,7 @@ services:
 
     volumes:
       # Update this to wherever you want VS Code to mount the folder of your project
-      - .:/home/node/performance-test:cached
+      - .:/home/node/teds-performance-test:cached
       # ../performance-test:/home/k6/performance-test
     # Uncomment the next four lines if you will use a ptrace-based debugger like C++, Go, and Rust.
     # cap_add:
