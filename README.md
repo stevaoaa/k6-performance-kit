@@ -3,6 +3,12 @@
 Testes de performance de APIs com [k6](https://k6.io/), com métricas enviadas para InfluxDB e
 visualizadas no Grafana. Os scripts são TypeScript e rodam direto no k6 (sem build).
 
+## Requisitos
+
+- Docker com o plugin `docker compose` (v2), para rodar via `run.sh`/`run.ps1`
+- Opcional: [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) v1+ instalado localmente, para rodar sem Docker
+- Opcional: Node.js, só para o typecheck (`npm run typecheck`)
+
 ## Início rápido
 
 ```bash
@@ -25,6 +31,8 @@ Sempre rode primeiro com o perfil `smoke` (1 requisição) para validar a config
 
 ./run.sh open-api moderado
 ./run.sh olinda estresse -- -e OLINDA_SLA_MS=1500
+
+.\run.ps1 olinda estresse -e OLINDA_SLA_MS=1500   # Windows: sem o "--"
 ```
 
 - **teste**: nome de um arquivo em `src/tests/` (sem `.ts`): `cmde`, `olinda`, `open-api`, `siscult`
@@ -41,11 +49,20 @@ Sempre rode primeiro com o perfil `smoke` (1 requisição) para validar a config
 | `curtaAltaIntensidade` | 50 it/s por 10 min                                          |
 | `gradual`              | rampa de VUs 10 → 50 → 100 → 200 → 0 (40 min)               |
 
-Sem Docker (k6 instalado localmente):
+O perfil também pode ser fixado no `.env` com `PROFILE=...`.
+
+Sem Docker (k6 instalado localmente; as métricas não vão para o Grafana, só para o terminal e `results/`):
 
 ```bash
 k6 run -e PROFILE=smoke src/tests/cmde.ts
 ```
+
+### Observações por teste
+
+- **open-api**: usa `OPEN_ACCESS_TOKEN` se definido; senão obtém um token no Keycloak
+  (`KEYCLOAK_*`) uma vez no início do teste. CPFs vêm de `data/cpfs.csv`.
+- **siscult**: faz `PUT /login/me`, ou seja, **altera o cadastro** dos usuários listados em
+  `data/siscult-users.json` a cada iteração.
 
 ## Estrutura
 
@@ -106,32 +123,31 @@ npm run typecheck
 
 O projeto também tem um DevContainer (`.devcontainer/`) para VS Code.
 
-## Métricas Avaliadas
+## Métricas
 
+Principais métricas do k6 exibidas no terminal e no relatório:
 
-1. **http_req_duration:** Esta métrica representa a duração total de todas as solicitações HTTP feitas durante o teste. O valor médio (Average) é 405.30 ms, indicando o tempo médio necessário para completar uma solicitação.
+| Métrica                    | O que mede                                                                 |
+|----------------------------|----------------------------------------------------------------------------|
+| `http_req_duration`        | tempo total da requisição (envio + espera + recebimento)                   |
+| `http_req_waiting`         | tempo esperando a resposta do servidor (TTFB), o principal indicador do backend |
+| `http_req_connecting`      | tempo para abrir a conexão TCP                                             |
+| `http_req_tls_handshaking` | tempo do handshake TLS                                                     |
+| `http_req_sending`         | tempo enviando a requisição                                                |
+| `http_req_receiving`       | tempo recebendo a resposta                                                 |
+| `http_req_blocked`         | tempo esperando uma conexão livre antes de enviar                          |
+| `http_req_failed`          | taxa de requisições com falha (status fora de 2xx/3xx ou erro de rede)    |
+| `iteration_duration`       | duração de uma iteração completa do script (inclui o think time)          |
+| `group_duration`           | duração de cada `group()` do teste                                         |
+| `checks`                   | taxa de validações (`check`) que passaram                                  |
+| `errors`                   | taxa de respostas que falharam no `checkResponse` (status 2xx + SLA)      |
 
-2. **http_req_waiting:** Representa o tempo que uma solicitação passa aguardando uma resposta do servidor, excluindo o tempo de envio e recebimento. Exemplo: o valor médio é 397.19 ms, indicando o tempo médio que uma solicitação passa esperando pelo processamento no servidor.
-
-3. **http_req_connecting:** Indica o tempo gasto para estabelecer a conexão com o servidor. Exemplo: o valor médio é muito baixo (0.03 ms), indicando uma conexão rápida.
-
-4. **http_req_tls_handshaking:** Representa o tempo necessário para estabelecer a conexão segura (TLS/SSL) com o servidor. Exemplo: o valor médio é 7.33 ms, o que é aceitável para uma negociação segura.
-
-5. **http_req_sending:** Refere-se ao tempo gasto para enviar os dados da solicitação para o servidor. Exemplo: o valor médio é 0.14 ms, indicando um processo rápido de envio.
-
-6. **http_req_receiving:** Indica o tempo necessário para receber a resposta do servidor. Exemplo: o valor médio é 7.96 ms, mostrando o tempo médio para receber os dados de resposta.
-
-7. **http_req_blocked:** Indica o tempo total que as solicitações estiveram bloqueadas (em espera) antes de serem enviadas. Exemplo: o tempo médio é de 8.95 ms.
-
-8. **iteration_duration:** Representa a duração média de uma iteração completa do seu teste de carga. Exemplo: o valor médio é 2784.07 ms, mostrando o tempo médio para executar uma iteração completa do script de teste.
-
-9. **group_duration:** Indica o tempo médio gasto para executar o grupo de testes. 
-
+Alguns testes têm métricas próprias, como `graphql_errors`, `records_returned` e
+`requests_with_data` no open-api.
 
 ## Contribuidores
 
-Ccontribuidores que ajudam neste projeto: 
-
+Contribuidores que ajudam neste projeto:
 
 - [Stevao Andrade](https://gitlab.ufal.br/stevao)
 - Rafael Durelli
@@ -142,8 +158,7 @@ Se você também deseja fazer parte deste esforço colaborativo, siga as etapas 
 - **Crie uma Branch:** Crie uma nova branch para suas contribuições usando `git checkout -b sua-nova-feature`.
 - **Faça Suas Modificações:** Realize as modificações desejadas no código ou na documentação.
 - **Commit e Push:** Faça commit das suas alterações com `git commit -m "Descrição das alterações"` e envie para sua branch no GitHub usando `git push origin sua-nova-feature`.
-- **Abra um Merge Request:** Abra um Merge Request para a branch principal do repositório original, descrevendo suas alterações.
-
+- **Abra um Pull Request:** Abra um Pull Request para a branch `main`, descrevendo suas alterações.
 
 ## Contato
 
