@@ -1,4 +1,4 @@
-# teds-performance-test
+# k6-performance-kit
 
 Testes de performance de APIs com [k6](https://k6.io/), com métricas enviadas para InfluxDB e
 visualizadas no Grafana. Os scripts são TypeScript e rodam direto no k6 (sem build).

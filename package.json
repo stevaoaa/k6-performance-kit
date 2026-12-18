@@ -1,5 +1,5 @@
 {
-  "name": "teds-performance-test",
+  "name": "k6-performance-kit",
   "private": true,
   "description": "Testes de performance com k6 (os scripts TypeScript rodam direto no k6, sem build)",
   "scripts": {
