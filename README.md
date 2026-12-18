@@ -160,6 +160,10 @@ Se você também deseja fazer parte deste esforço colaborativo, siga as etapas 
 - **Commit e Push:** Faça commit das suas alterações com `git commit -m "Descrição das alterações"` e envie para sua branch no GitHub usando `git push origin sua-nova-feature`.
 - **Abra um Pull Request:** Abra um Pull Request para a branch `main`, descrevendo suas alterações.
 
+## Licença
+
+Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).
+
 ## Contato
 
 Se você tiver alguma dúvida ou precisar de assistência, entre em contato com o criador: stevao.andrade@gmail.com
